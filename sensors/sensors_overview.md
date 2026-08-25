@@ -1,1 +1,1 @@
-[IMD](imd/imd.md)
+[IMD](imd)

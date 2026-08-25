@@ -1,2 +1,2 @@
-[Comm Protocols](comm_protocols.md)
-[Concepts](concepts.md)
+[Comm Protocols](comm_protocols)
+[Concepts](concepts)
