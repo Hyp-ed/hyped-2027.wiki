@@ -83,6 +83,16 @@ We use the `nest-mqtt` module to read incoming MQTT messages from the pod
 
 [https://github.com/microud/nest-mqtt](https://github.com/microud/nest-mqtt)
 
+# Control Commands
+|Cmd|Function|
+|-|-|
+
+# MQTT messages
+|Header|Content|Subscriber|Publisher|Function|
+|-|-|-|-|-|
+|`hyped/${podId}/controls/levitation_height`|`height: number`|-|Telemetry Server|Sets levitation height for a pod|
+|`hyped/${podId}/controls/${control}`|`control: string`|-|Telemetry Server|Sends Control Commands to pod|
+
 # Endpoints
 The server is normally hosted at port ``. Here are the endpoints.
 
@@ -94,6 +104,12 @@ The server is normally hosted at port ``. Here are the endpoints.
 |`/openmct/dictionary/pods/:podId/measurements/:measurementKey`|GET|`podId: string`, `measurementKey: string`|`OpenMctMeasurement`|Returns this specific measurement from this specific pod at the moment, refer to [Appendix 2](appendix-2) for the type|OpenMCTModule|
 |`/openmct/data/historical/pods/:podId/measurements/:measurementKey`|GET|`podId: string`, `measurementKey: string`; queries: `start: string`, `end: string`|`{id: string, timestamp: string, value: OpenMctMeasurement}[]`|Returns the historical data of this specific measurement from this specific pod in the provided timeframe, refer to [Appendix 2](appendix-2) and [Appendix 3](appendix-3) for the type|OpenMCTDataModule|
 |`/openmct/object-types`|GET|-|`OpenMctObjectTypes`|Returns the obeject types, refer to [Appendix 4](#appendix-4) for the type|OpenMctModule|
+|`/pods/:podId/controls/levitation-height`|POST|`podId: string`; queries: `height: number`|`true`|Sets levitation height with `hyped/${podId}/controls/levitation_height`|PodControlsModule|
+|`/pods/:podId/controls/:control`|POST|`podId: string`, `control: string`|`true`|Publishes control commands to `hyped/${podId}/controls/${control}`|PodControlsModule|
+
+# Websocket Gateways
+|Path|Incoming Messages|Outgoing Messages|Function|Module|
+|-|-|-|-|-|
 
 ## Appendix 1
 Exerpt from `packages/constants/src/pods/pods-data.generated.ts`
