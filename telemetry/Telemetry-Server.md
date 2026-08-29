@@ -83,15 +83,14 @@ We use the `nest-mqtt` module to read incoming MQTT messages from the pod
 
 [https://github.com/microud/nest-mqtt](https://github.com/microud/nest-mqtt)
 
-# Control Commands
-|Cmd|Function|
-|-|-|
-
 # MQTT messages
 |Header|Content|Subscriber|Publisher|Function|
 |-|-|-|-|-|
-|`hyped/${podId}/controls/levitation_height`|`height: number`|-|Telemetry Server|Sets levitation height for a pod|
-|`hyped/${podId}/controls/${control}`|`control: string`|-|Telemetry Server|Sends Control Commands to pod|
+|`hyped/${podId}/controls/levitation_height`|`height: number`|Pod|Telemetry Server|Sets levitation height for a pod|
+|`hyped/${podId}/controls/${control}`|`control: string`|Pod|Telemetry Server|Sends Control Commands to pod|
+|`hyped/+/measurement/+`|Params: `rawParams: string[]` where `rawParams[0]` is `podId`  and `rawParams[1]` is `measurementId`; payload: `rawValue: number`|Telemetry Server|Pod|Receives measurements and pipe it to `/openmct/data/realtime`; saves to the db|
+|`hyped/+/state`|Params: `rawParams: string[]` where `rawParams[0]` is `podId`; payload: `rawValue: PodStateType`|Telemetry Server|Pod|Receives state and saves it to the db|
+|`hyped/+/logs`|Params: `rawParams: string[]` where `rawParams[0]` is `podId`; payload: `rawValue: Buffer \| string`|Telemetry Server|Pod|Receives logs from the pod and pipes it to `/live-logs`|
 
 # Endpoints
 The server is normally hosted at port ``. Here are the endpoints.
@@ -107,9 +106,14 @@ The server is normally hosted at port ``. Here are the endpoints.
 |`/pods/:podId/controls/levitation-height`|POST|`podId: string`; queries: `height: number`|`true`|Sets levitation height with `hyped/${podId}/controls/levitation_height`|PodControlsModule|
 |`/pods/:podId/controls/:control`|POST|`podId: string`, `control: string`|`true`|Publishes control commands to `hyped/${podId}/controls/${control}`|PodControlsModule|
 
+Refer to [Appendix 8](#appendix-8) for endpoints on fault, public data, and remote logs
+
 # Websocket Gateways
 |Path|Incoming Messages|Outgoing Messages|Function|Module|
 |-|-|-|-|-|
+|`/openmct/data/realtime`|`SUBSCRIBE_TO_MEASUREMENT`, `UNSUBSCRIBE_FROM_MEASUREMENT`|`MEASUREMENT_EVENT: MeasurementReading`|Subscribe/unsubscribe to measurements & receive specific measurements, refer to [Appendix 5](#appendix-5) and [Appendix 6](#appendix-6) for the types and messages|OpenMCTDataModule|
+|`/openmct/faults/realtime`|`SUBSCRIBE_TO_FAULTS`, `UNSUBSCRIBE_FROM_FAULTS`|`FAULT_EVENT: {fault: OpenMCTFault}`|Subscribe/unsubscribe to fault & receive faults, refer to [Appendix 7](#appendix-7) for the types and messages|FaultModule|
+|`/live-logs`|_|`"log": string`|Subscribe to logs|AppModule|
 
 ## Appendix 1
 Exerpt from `packages/constants/src/pods/pods-data.generated.ts`
@@ -220,4 +224,141 @@ export type OpenMctObjectType = {
 };
 
 export type OpenMctObjectTypes = OpenMctObjectType[];
+```
+
+## Appendix 5
+Excerpt from `packages/server/src/modules/telemetry/MeasurementReading.types.ts`
+```typescript
+export const MeasurementReadingSchema = z.object({
+	podId: zodEnumFromObjKeys(pods),
+	measurementKey: z.string(),
+	timestamp: z.string(), // to handle nanoseconds timestamp
+	value: z.number(),
+});
+
+export type MeasurementReading = z.infer<typeof MeasurementReadingSchema>;
+```
+
+## Appendix 6
+Excerpt from `packages/constants/src/socket/index.ts`
+```typescript
+export const EVENTS = {
+	SUBSCRIBE_TO_MEASUREMENT: 'SubscribeToMeasurement',
+	UNSUBSCRIBE_FROM_MEASUREMENT: 'UnsubscribeFromMeasurement',
+	SUBSCRIBE_TO_FAULTS: 'SubscribeToFaults',
+	UNSUBSCRIBE_FROM_FAULTS: 'UnsubscribeFromFaults',
+};
+```
+
+## Appendix 7
+Excerpt from `packages/types/src/openmct/openmct-fault.types.ts`
+```typescript
+export type OpenMctFault = {
+	type: null | string;
+	fault: {
+		acknowledged: boolean;
+		currentValueInfo: {
+			value: number;
+			rangeCondition: string;
+			monitoringResult: string;
+		};
+		id: string;
+		name: string;
+		namespace: string;
+		seqNum: number;
+		severity: string;
+		shelved: boolean;
+		shortDescription: string;
+		triggerTime: string;
+		triggerValueInfo: {
+			value: number;
+			rangeCondition: string;
+			monitoringResult: string;
+		};
+	};
+};
+
+export type HistoricalFaults = {
+	faultId: string;
+	timestamp: number;
+	openMctFault: OpenMctFault;
+	podId: string;
+	measurementKey: string;
+}[];
+
+export type OpenMctHistoricalFaults = {
+	timestamp: number;
+	fault: OpenMctFault;
+}[];
+```
+
+## Appendix 8
+Excerpt from `packages/server/src/modules/openmct/faults/Fault.controller.ts`
+```typescript
+@Controller('openmct/faults')
+export class FaultsController {
+	constructor(private faultsService: FaultService) {}
+
+	@Post('acknowledge')
+	acknowledgeFault(
+		@Body() { faultId, comment }: { faultId: string; comment: string },
+	) {
+		return this.faultsService.acknowledgeFault(faultId, comment);
+	}
+
+	@Post('shelve')
+	shelveFault(
+		@Body()
+		{
+			faultId,
+			shelved,
+			shelveDuration,
+			comment,
+		}: {
+			faultId: string;
+			shelved: boolean;
+			shelveDuration: number;
+			comment: string;
+		},
+	) {
+		return this.faultsService.shelveFault(
+			faultId,
+			shelved,
+			shelveDuration,
+			comment,
+		);
+	}
+}
+```
+Excerpt from `packages/server/src/modules/remote-logs/RemoteLogs.controller.ts`
+```typescript
+@Controller('logs')
+export class RemoteLogsController {
+	constructor(private remoteLogsService: RemoteLogsService) {}
+
+	@Post()
+	logUIMessage(@Body() body: { message: string }) {
+		return this.remoteLogsService.logRemoteMessage(body.message);
+	}
+
+	@Post(':podId')
+	logUIMessageWithPodID(
+		@Param('podId') podId: string,
+		@Body() body: { message: string },
+	) {
+		return this.remoteLogsService.logRemoteMessageWithPodID(
+			podId,
+			body.message,
+		);
+	}
+}
+```
+Excerpt from `packages/server/src/modules/public-data/PublicData.module.ts`
+```typescript
+@Module({
+	imports: [InfluxModule],
+	controllers: [PublicDataController],
+	providers: [PublicDataService, HistoricalTelemetryDataService],
+})
+export class PublicDataModule {}
 ```

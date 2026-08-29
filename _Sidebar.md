@@ -14,5 +14,5 @@
     * [Embbeded System Concepts](concepts)
 * Technical
   * Telemtry
-    * [Overview](Telemtry-Overview)
-    * [Server](Telemtry-Server)
+    * [Overview](Telemetry-Overview)
+    * [Server](Telemetry-Server)
