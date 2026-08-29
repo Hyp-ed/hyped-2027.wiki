@@ -16,3 +16,4 @@
   * Telemtry
     * [Overview](Telemetry-Overview)
     * [Server](Telemetry-Server)
+    * [Frontend](Telemetry-Frontend)

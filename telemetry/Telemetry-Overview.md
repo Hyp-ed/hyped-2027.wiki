@@ -30,3 +30,9 @@ The Telemetry GUI is
 The source of the Telemetry system is found under `telemetry/`, which contains different components of Telemetry. We use [TurboRepo](https://turborepo.dev/) and [PNPM](https://pnpm.io/) on the top level. 
 
 All turbo tasks are defined in `turbo.json`, and the configuration for PNPM is in `package.json` and `pnpm-workspace.yaml`. The field `packageManager` in `package.json` is set to `pnpm@9.5.0` for TurboRepo to pick up, and we define everything under `package/` as different components of Telemetry in `pnpm-workspace.yaml`
+
+# To run
+
+```bash
+./telemetry.sh dev -b -m
+```
