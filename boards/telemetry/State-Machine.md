@@ -46,8 +46,8 @@ flowchart TD
   readyForPropulsion3(["`Sent *UnclampBrakesCommand*`"])
   readyForPropulsion4(["`Received *BrakesUnclamped*`"])
 
-  accelerate1(["Received *EndOfTrackBrakeCommand*"]);
-  brake1(["Received *PropulsionStatus* and velocity is 0"])
+  accelerate1(["`Received *EndOfTrackBrakeCommand*`"]);
+  brake1(["`Received *PropulsionStatus* and velocity is 0`"])
 
   classDef opCmd stroke:#bc8cff;
   class prechargeOperatorCommand,emergencyStopOperatorCommand,idleOperatorCommand,accelerateOperatorCommand,brakeOperatorCommand,startRunOperatorCommand,readyForPropulsionOperatorCommand opCmd;
