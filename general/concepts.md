@@ -20,6 +20,8 @@
 
 [CAN](https://www.example.com)
 
+[CAN OPEN]()
+
 [GPIO](https://www.example.com)
 
 [ADC](https://www.example.com)

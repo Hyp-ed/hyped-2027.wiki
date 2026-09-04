@@ -1,5 +1,0 @@
-[High Power](high_power_board)
-[Localisation](localisation_board)
-[Motor Control](motor_control_board)
-[Pneumatics](pneumatics_board)
-[Telemetry](telemetry_board)
