@@ -119,8 +119,8 @@ Read [this](State-Machine) for what the telemetry board does with the state mach
 
 # Sensors used
 
-|sensor|pins|address|wiring_photo|extra_info|
-|-|-|-|-|-|
-|IMD & the CAN bus|CAN 1(needs confirmation)|-|-|N/A|
+|sensor|pins|address|wiring_photo|type|extra_info|
+|-|-|-|-|-|-|
+|IMD & the CAN bus|PD0, PD1|-|-|CAN|-|
 
 
