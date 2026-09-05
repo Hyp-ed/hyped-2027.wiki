@@ -20,7 +20,7 @@
 
 [CAN](https://www.example.com)
 
-[CAN OPEN]()
+[CAN OPEN](https://www.youtube.com/watch?v=DlbkWryzJqg)
 
 [GPIO](https://www.example.com)
 
