@@ -8,9 +8,12 @@
 * [Onboarding](Onboarding)
 * Dynamics
 * Statics
+  * [Statics overview](Statics-Team)
 * Electromagnetics
 * Power
+  * [Power overview](Power-Team)
 * Electronics
+  * [Sense & Control](Electronics-Sense-and-Control)
 * Software
   * [Software home](HomeSoftware)
   * Admin
