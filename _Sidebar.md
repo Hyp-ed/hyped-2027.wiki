@@ -28,7 +28,7 @@
       * [Common Rust Issues](Common-Rust-Issues)
       * [Rust Resources](Rust-Resources)
       * [Embassy](Embassy)
-      * [Renode](Renode-Guide)
+      * [Renode](Renode%E2%80%90Guide)
   * Technical
     * [Concepts](concepts)
     * [Comm Protocols](Comm-Protocols)
