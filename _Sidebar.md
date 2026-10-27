@@ -33,7 +33,7 @@
     * [Concepts](concepts)
     * [Comm Protocols](Comm-Protocols)
     * MQTT
-      * [MQTT Messages](MQTT-Messages)
+      * [MQTT Messages](MQTT‐Messages)
     * Telemetry
       * [Overview](Telemetry-Overview)
       * [Server](Telemetry-Server)
