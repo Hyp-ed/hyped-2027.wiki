@@ -7,11 +7,8 @@
 
 | Sensor                | Pins                | Address | Wiring Photo | Extra Info |
 |-----------------------|---------------------|---------|--------------|------------|
-| High‑pressure sensor 1| PC12 (GPIO input)   | N/A     | —            | Digital input with internal pull‑down; state indicates pressure range (e.g., LowRange). |
-| High‑pressure sensor 2| PC13 (GPIO input)   | N/A     | —            | Digital input with internal pull‑down. |
 | Low‑pressure sensor 1 | PA3 (ADC1)          | N/A     | —            | Analog voltage measured by ADC1, converted using V_ref from config. |
 | Low‑pressure sensor 2 | PA2 (ADC2)          | N/A     | —            | Analog voltage measured by ADC2. |
-| Low‑pressure sensor 3 | PA1 (ADC3)          | N/A     | —            | Analog voltage measured by ADC3. |
 
 # Testing Objectives
 
