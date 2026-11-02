@@ -1,22 +1,67 @@
-# All topics that the base station receives from the pod:
+# What the base station needs
 
-> [!IMPORTANT]
-> We will switch to CBOR so the data in the information is column tentative.
-> This is currently derived from the code.
+We need to display the status of:
 
-|Topic|payload|
-|-|-|
-|"hyped/:podId/state"|A string describing a state from the state machine. TODO: change it to numbers|
-|"hyped/:podId/log"|logs. TODO: this right now sends raw strings; need to change to defmt logs|
-|"hyped/:podId/warnings"|warnings. TODO: this right now sends raw strings; need to change to defmt logs|
-|"hyped/:podId/warnings"|errors. TODO: we need to decide on an actual schema of errors|
-|"hyped/:podId/control-status"|"{{\"canSetupMotor\":{can_setup_motor},\"canPrecharge\":{can_precharge},\"canReadyForPropulsion\":{can_ready_for_propulsion},\"canAccelerate\":{can_accelerate}}}", TODO: this needs to be changed to CBOR|
-|"hyped/:podId/heartbeat"|nothing|
-|"hyped/:podId/measurement/:measurement_id"|A number. TODO: CBOR. This one also needs some big refactoring, for now, assume this|
+**In terms of readings:**
 
-# All topics that the base station sends to the pod:
+- 2 pressure sensors: currently on the [Pneumatics Board](Pneumatics-Board)
+- 16 temperature sensors via a mux: currently not on any board
+- BMS: currently not on any board
+- IMD: currently on the [Telemetry Board](Telemetry-Board)
+- HVAL Status: currently not on anywhere
+- Motor controller command: currently on the [Motor Control Board](Motor-Control-Board)
 
-|Topic|payload|
-|-|-|
-|"hyped/:podId/heartbeat"|nothing|
-|"hyped/the_podigal_son/controls"|operator command. TODO: this is a string.. need to change for magic number|
+**In terms of the state machine:**
+
+- The pod's current state
+- If the pod is ready to transition into the next state
+
+**Faults:**
+
+- Sensor reading bound check failure
+
+**Logs & Warnings:**
+
+- A list of bytes rather than string because defmt encodes them to save space
+
+# Async API
+
+All the stuff is documented with [Async API](https://www.asyncapi.com) and JSON Schemas
+[Typify](https://docs.rs/typify/latest/typify/) is able to generate rust code from JSON Schema.
+
+You should be able to find them under /config/mqtt/
+
+An MQTT message has a topic and payload
+
+# CBOR
+
+We are using CBOR for the payload of an MQTT message.
+
+This is the [documentation](https://www.rfc-editor.org/rfc/rfc8949.html) on how data is stored in there.
+
+You shouldn't worry too much about it because we can use [Minicbor](https://docs.rs/minicbor/latest/minicbor/#derives) to serialize the structs
+
+# proc-macro
+
+Proc macro is when you write Rust code to generate more Rust code.
+
+For how to write one, refer to lib/measurement_ids
+
+You are able to run `cargo install cargo-expand` to install cargo expand, which expands the macro for you.
+
+Run
+
+```bash
+cargo expand name::of::module
+```
+
+For example, from the root directory of the project
+
+```bash
+cd lib/core
+cargo expand config
+```
+
+# Magic numbers
+
+Each state and oeprator command have a number id, refer to the JSON Schemas
