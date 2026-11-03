@@ -14,7 +14,7 @@
     - [Commiting basic changes](https://github.com/Hyp-ed/hyped-2027/wiki/Using-git-and-GitHub#41-commiting-basic-changes)
     - [Branches & PRs](https://github.com/Hyp-ed/hyped-2027/wiki/Using-git-and-GitHub#42-branches--prs)
 5. [IDE Integration](https://github.com/Hyp-ed/hyped-2027/wiki/Using-git-and-GitHub#5-IDE-Integration)
-6. [Linear](https://github.com/Hyp-ed/hyped-2027/wiki/Using-git-and-GitHub#5-Linear)
+6. [Linear](https://github.com/Hyp-ed/hyped-2027/wiki/Using-git-and-GitHub#6-Linear)
 
 ## 1. Introduction
 
