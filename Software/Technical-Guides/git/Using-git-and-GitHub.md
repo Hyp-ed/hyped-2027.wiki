@@ -1,18 +1,19 @@
 ## Contents
 
-1. [Introduction](https://github.com/Hyp-ed/hyped-2022/wiki/Using-git-and-GitHub#1-introduction)
-    - [What is a VCS?](https://github.com/Hyp-ed/hyped-2022/wiki/Using-git-and-GitHub#11-what-is-a-version-control-system-vcs)
-    - [What is git and why are we using it?](https://github.com/Hyp-ed/hyped-2022/wiki/Using-git-and-GitHub#12-what-is-git-and-why-are-we-using-it)
-    - [What is GitHub and why are we using it?](https://github.com/Hyp-ed/hyped-2022/wiki/Using-git-and-GitHub#13-what-is-github-and-why-are-we-using-it)
-2. [Getting started](https://github.com/Hyp-ed/hyped-2022/wiki/Using-git-and-GitHub#2-getting-started)
-    - [Installing git](https://github.com/Hyp-ed/hyped-2022/wiki/Using-git-and-GitHub#21-installing-git)
-    - [Setting up GitHub](https://github.com/Hyp-ed/hyped-2022/wiki/Using-git-and-GitHub#22-setting-up-github)  
-3. [Usage](https://github.com/Hyp-ed/hyped-2022/wiki/Using-git-and-GitHub#22-setting-up-github)
-    - [Basic git commands](https://github.com/Hyp-ed/hyped-2022/wiki/Using-git-and-GitHub#31-basic-git-commands)
-    - [Best practices & rules](https://github.com/Hyp-ed/hyped-2022/wiki/Using-git-and-GitHub#32-best-practices--rules)
-4. [Walkthrough Examples](https://github.com/Hyp-ed/hyped-2022/wiki/Using-git-and-GitHub#4-walkthrough-examples)
-    - [Commiting basic changes](https://github.com/Hyp-ed/hyped-2022/wiki/Using-git-and-GitHub#41-commiting-basic-changes)
-    - [Branches & PRs](https://github.com/Hyp-ed/hyped-2022/wiki/Using-git-and-GitHub#42-branches--prs)
+1. [Introduction](https://github.com/Hyp-ed/hyped-2027/wiki/Using-git-and-GitHub#1-introduction)
+    - [What is a VCS?](https://github.com/Hyp-ed/hyped-2027/wiki/Using-git-and-GitHub#11-what-is-a-version-control-system-vcs)
+    - [What is git and why are we using it?](https://github.com/Hyp-ed/hyped-2027/wiki/Using-git-and-GitHub#12-what-is-git-and-why-are-we-using-it)
+    - [What is GitHub and why are we using it?](https://github.com/Hyp-ed/hyped-2027/wiki/Using-git-and-GitHub#13-what-is-github-and-why-are-we-using-it)
+2. [Getting started](https://github.com/Hyp-ed/hyped-2027/wiki/Using-git-and-GitHub#2-getting-started)
+    - [Installing git](https://github.com/Hyp-ed/hyped-2027/wiki/Using-git-and-GitHub#21-installing-git)
+    - [Setting up GitHub](https://github.com/Hyp-ed/hyped-2027/wiki/Using-git-and-GitHub#22-setting-up-github)  
+3. [Usage](https://github.com/Hyp-ed/hyped-2027/wiki/Using-git-and-GitHub#22-setting-up-github)
+    - [Basic git commands](https://github.com/Hyp-ed/hyped-2027/wiki/Using-git-and-GitHub#31-basic-git-commands)
+    - [Best practices & rules](https://github.com/Hyp-ed/hyped-2027/wiki/Using-git-and-GitHub#32-best-practices--rules)
+4. [Walkthrough Examples](https://github.com/Hyp-ed/hyped-2027/wiki/Using-git-and-GitHub#4-walkthrough-examples)
+    - [Commiting basic changes](https://github.com/Hyp-ed/hyped-2027/wiki/Using-git-and-GitHub#41-commiting-basic-changes)
+    - [Branches & PRs](https://github.com/Hyp-ed/hyped-2027/wiki/Using-git-and-GitHub#42-branches--prs)
+5. [IDE Integration](https://github.com/Hyp-ed/hyped-2027/wiki/Using-git-and-GitHub#5-IDE-Integration)
 
 ## 1. Introduction
 
@@ -344,3 +345,11 @@ In this example, you will be learning how to create a new branch, how to switch 
 9. Go back to the main page of your repository, make sure you have selected the master branch in the top left corner, and observe that the changes you made on your new branch are now incorporated into the main code base.
 
 Congratulations, you have successfully made a contribution by using a separate branch!
+
+## 5. IDE Integration
+
+Different IDEs have different integration GUIs so you don't have to write the commands yourself. Here is a list of them:
+
+ - [VS Code](https://www.youtube.com/watch?v=i_23KUAEtUM)
+ - [Jetbrains](https://www.youtube.com/watch?v=Xzw6ttOIpnE)
+ - [There is a TUI tool called lazygit if you want to use vim, helix or apps that don't have integration](https://github.com/jesseduffield/lazygit)

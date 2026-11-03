@@ -6,7 +6,7 @@ This is only necessary the first time you need to download the repo to a new dev
 
 (n.b. throughout this page wherever you see `<text>` you replace all of `<some-text>` with some argument (`<` and `>` included))
 
-e.g. to clone the hyped-2024 repo you run `git@github.com:Hyp-ed/hyped-2024.git`
+e.g. to clone the hyped-2027 repo you run `git@github.com:Hyp-ed/hyped-2027.git`
 
 ## When you start a new piece of work
 
