@@ -1,5 +1,4 @@
-<html><head></head><body><h1>From Voltage to CAN: I/O and Buses on the STM32F767ZI</h1>
-<p>A walk-through from basic electricity up to the STM32F767ZI's communication peripherals. Each peripheral section lists its parameters and shows how to set them with <strong>embassy-rs</strong> (<code>embassy-stm32</code> 0.6, Cargo feature <code>stm32f767zi</code>).</p>
+<html><head></head><body><h1>Why we need so many communication protocols</h1>
 <blockquote>
 <p><strong>Terms introduced here</strong></p>
 <ul>
@@ -134,7 +133,7 @@ Here ρ is the material's resistivity, L the length and A the cross-sectional ar
 
 ### Current starts everywhere at once
 
-This is the most important idea in this section, and it is where the water analogy breaks down.
+Here the water analogy breaks down.
 
 A metal wire is **already full of free electrons** along its whole length. When you close a switch, nothing has to travel from the battery to the lamp first. The electric field spreads through the whole loop at close to the speed of light, and **every electron in the loop starts drifting at the same moment**.
 
@@ -155,7 +154,7 @@ A better picture than water flowing out of a tank is a **bicycle chain**. Push t
 
 Neither is true for electricity. The wire is never empty, there is no front, and the whole loop starts moving together.
 
-**This is why the direction of the arrow doesn't matter.**
+**The direction of the arrow is only a label.**
 
 ```
             electrons flow this way  ◀─────────────────────
@@ -1015,7 +1014,7 @@ where `Irqs` binds the I2C event and error interrupts plus both DMA streams. It 
 
 - **Dominant (0):** a transmitter drives the two lines apart.
 - **Recessive (1):** nobody drives, so the lines rest at the same voltage.
-- **The key rule: any single dominant bit makes the whole bus dominant.** As with I2C, 0 always wins.
+- **Any single dominant bit makes the whole bus dominant.** As with I2C, 0 always wins.
 
 > **Terms introduced here**
 > - **Physical layer**: the electrical side of a protocol: wires, voltages, connectors.
