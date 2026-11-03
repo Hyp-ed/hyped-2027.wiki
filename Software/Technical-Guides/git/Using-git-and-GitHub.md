@@ -14,6 +14,7 @@
     - [Commiting basic changes](https://github.com/Hyp-ed/hyped-2027/wiki/Using-git-and-GitHub#41-commiting-basic-changes)
     - [Branches & PRs](https://github.com/Hyp-ed/hyped-2027/wiki/Using-git-and-GitHub#42-branches--prs)
 5. [IDE Integration](https://github.com/Hyp-ed/hyped-2027/wiki/Using-git-and-GitHub#5-IDE-Integration)
+6. [Linear](https://github.com/Hyp-ed/hyped-2027/wiki/Using-git-and-GitHub#5-Linear)
 
 ## 1. Introduction
 
@@ -353,3 +354,17 @@ Different IDEs have different integration GUIs so you don't have to write the co
  - [VS Code](https://www.youtube.com/watch?v=i_23KUAEtUM)
  - [Jetbrains](https://www.youtube.com/watch?v=Xzw6ttOIpnE)
  - [There is a TUI tool called lazygit if you want to use vim, helix or apps that don't have integration](https://github.com/jesseduffield/lazygit)
+
+ ## 6. Linear
+
+ We use linear to track issues.
+
+### 6.1 projects & issues
+
+In the sidebar you can see the Projects button. Click into the project to find related issues. Alternatively, you can click on Issues button to see all the issues.
+
+You will see that some issues are blocked by other issues, and some issues are blocking other issues. You can focus on issues that are blocking other issues first.
+
+### 6.2 get a git branch name
+
+Click on the button at the top right corner that says "Copy git branch name" when you hover on it, it's to the right of the button that says "ID"
