@@ -133,7 +133,7 @@ Here ρ is the material's resistivity, L the length and A the cross-sectional ar
 
 ### Current starts everywhere at once
 
-Here the water analogy breaks down.
+The water analogy is **inaccurate** because it makes you think that current flows from 5V to ground, for example.
 
 A metal wire is **already full of free electrons** along its whole length. When you close a switch, nothing has to travel from the battery to the lamp first. The electric field spreads through the whole loop at close to the speed of light, and **every electron in the loop starts drifting at the same moment**.
 
