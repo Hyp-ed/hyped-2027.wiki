@@ -17,8 +17,7 @@ flowchart TD
   op["Operational"]
   stopped["Stopped"]
 
-  reset-->initialization-->preop-->op-->preop
-  preop-->stopped-->operational
+  reset-->initialization-->preop-->op-->preop-->stopped-->operational
 ```
 
 ## SDO messages
