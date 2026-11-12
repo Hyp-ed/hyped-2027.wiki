@@ -1,6 +1,29 @@
 # Communication Protocol
 
-TODO: Add more documentations
+`CANopen` is a more sophisticated communication protocol based on CAN
+
+In a CANopen system, a CAN node is a device that is connected to the CAN bus
+
+There are several different types of messages:
+
+## NMT messages
+A master device (in this case, our motor control board) will send NMT frames to the slave device (in this case, our motor controller) to change the state of the device based on the CANopen protocol
+
+```mermaid
+flowchart TD
+  reset["Power-On Reset"]
+  initialization["Initialization"]
+  preop["Pre-operational"]
+  op["Operational"]
+  stopped["Stopped"]
+
+  reset-->initialization-->preop-->op-->preop
+  preop-->stopped-->operational
+```
+
+## SDO messages
+
+## PDO messages
 
 The motor uses `CANopen` for communication. Here are the messages:
 ```rust
