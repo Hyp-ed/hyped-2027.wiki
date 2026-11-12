@@ -4,6 +4,8 @@
 
 In a CANopen system, a CAN node is a device that is connected to the CAN bus
 
+On a CAN bus, if a node sends a frame, all other nodes will receive it, and the frame is consisted of a CAN ID (either 11-bit or 29-bit) and data up to 8 bytes
+
 There are several different types of messages:
 
 ## NMT messages
@@ -21,9 +23,144 @@ flowchart TD
   preop<-->stopped<-->op
 ```
 
+When a node has entered Pre-operational state, we can configure it using SDO messages.
+
+When a node has entered Operational state, we can get updates from it using PDO messages.
+
+## Endianness
+There isn't a single endianness that all the data follows, it is up to the device's specification.
+However, all the CANopen data is in little endian.
+
+We know that data is perceived as bytes, but when we store an integer that's larger than 127 as bytes, we need 2 bytes.
+
+For example: 0xAABB
+
+Big endian stores it as `[0xAA, 0xBB]`, and small endian stores it as `[0xBB, 0xAA]`
+
+You may also see the term *MSB* and *LSB*, they mean *Most Significant Byte* and *Least Significant Byte*. Here, *significant* means higher bits, so in the example of 0xAABB, the MSB is 0xAA, and the LSB is 0xBB
+
+#### When we can use the messages
+We can use NMT in Stopped, Pre-Operational, and Operational, SDO in Pre-Operational and Operational, and PDO in Operational
+
+Embassy-rs's CAN interface is pretty easy to you, and you just need to give it an ID and data bytes to construct a full can frame. Embassy-rs sets other fields for you
+
+Structure of an NMT message
+|CAN ID, Standard, 11-bit|`Data[0]`|`Data[1]`|
+|-|-|-|
+|0x000|see below|addressed node|
+
+Possible commands:
+    - 0x01: Enter Operational
+    - 0x02: Enter Stop
+    - 0x80: Enter Pre-operational
+    - 0x81: Reset node
+    - 0x82: Reset communication
+
+The addressed node byte will contain the ID of the node. The motor control board assume 0x01.
+
 ## SDO messages
 
+SDO follows a client server model, where the server is the slave device (the motor controller), and the client is the master device (our STM board).
+
+Each node has an **Object Dictionary** (OD), and its objects in the dictionary can be indexed by an OD Index and OD Sub Index
+
+|name|Direction|CAN ID, Standard, 11-bit|`Data[0]`|`Data[1]`|`Data[2]`|`Data[3]`|`Data[4]` - `Data[7]`|
+|-|-|-|-|-|-|-|-|
+|Read request|From master to slave|0x600 + Node ID|0x40 for Read Dictionary Object|OD Index LSB|OD Index MSB|OD Sub Index|Data|
+|Read response|From slave to master|0x580 + Node ID|Slave to master read response command, see below|OD Index LSB|OD Index MSB|OD Sub Index|Data|
+|Write request|From master to slave|0x600 + Node ID|Master to slave write request command, see below|OD Index LSB|OD Index MSB|OD Sub Index|Data|
+|Write response|From slave to master|0x580 + Node ID|0x60 for Response|OD Index MSB|OD Index LSB|OD Sub Index|Data|
+
+
+**Slave to master read response command**:
+* 0x43: expedited, 4 bytes sent
+* 0x47: expedited, 3 bytes sent
+* 0x4B: expedited, 2 bytes sent
+* 0x4F: expedited, 1 byte sent
+
+**Master to slave write request command**:
+* 0x23: expedited, 4 bytes sent
+* 0x27: expedited, 3 bytes sent
+* 0x2B: expedited, 2 bytes sent
+* 0x2F: expedited, 1 byte sent
+
 ## PDO messages
+
+PDO follows a pubsub model. The slave device (the motor controller) has an receiver(also called consumer, rx, and in this case it will be named as RPDO) and sender(also called producer, tx, and in this case it will be named as TPDO)
+
+When the slave device publishes via its TPDO, it will send a CAN frame like so:
+|CAN ID|`Data[0]`-`Data[7]`|
+|-|-|
+|0x180/0x280/0x380/0x480 + Node ID|data|
+
+When the master device publishes via its TPDO, it will send a CAN frame like so:
+|CAN ID|`Data[0]`-`Data[7]`|
+|-|-|
+|0x200/0x300/0x400/0x500 + Node ID|data|
+
+
+We can see that there are 4 TPDO and 4 RPDO channels
+
+The slave device will listen on its RPDOs for incoming data to update its corresponding ODs
+
+### PDO Configuration
+You have probably realized that PDO messages have nothing to identify the content of the messages, this is why you need to use SDO's to configure it
+
+You can configure the slave's message content via 0x1AXX for its TPDO and 0x18XX for its RPDO
+
+You can configure the 0x180, 0x280, 0x380, and 0x480 message contents accordingly with 0x1A00, 0x1A01, 0x1A02, and 0x1A03
+
+likewise, You can configure the 0x200, 0x300, 0x400, and 0x500 message contents accordingly with 0x1600, 0x1601, 0x1602, and 0x1603
+
+### Configuration object structure for content
+
+The object at 0x1AXX and 0x16XX contains 9 objects indexed by a Sub-OD-ID 0-8:
+
+Sub-OD-ID 0 just contains the number of entries
+
+SUB-OD-ID 1-8 contains this number that is OD Index, OD Sub Index, and Size compressed together:
+
+In C you would want to do this:
+```C
+uint16_t od_idx; // OD Index
+uint8_t od_sub_idx; // OD Sub Index
+uint8_t size; // Size in bits
+
+/*
+    Some code...
+*/
+
+uint32_t data = (((uint32_t)od_idx) << 16) | (((uint32_t)od_sub_idx) << 8) | size;
+```
+Or in a table:
+
+|byte 0|byte1|byte 2|byte 3|
+|-|-|-|-|
+|MSB of the OD ID of the object|LSB of the OD index of the object|The sub OD ID of the object|Data size in bits|
+
+Note that the data size has to be at least 8, which is why this object has 8 entries max, as 8 * 8 = 64
+
+The CAN Frame being sent will just have all the data compressed together from the uppermost bit to the lower bits, which means that when we configure it, we need to keep track of the structure
+
+For example, say I have configured 0x1A00 to have:
+|OD ID|OD SUB ID|Name|value|meaning|
+|-|-|-|-|-|
+|0x1A00|0x00|entry count|4|size of 4|
+|0x1A00|0x01|first entry|`0x20260108`, OD IDX 0x2026, OD sub IDX 0x01, size in bits 0x08|controller temp|
+|0x1A00|0x02|first entry|`0x20260208`, OD IDX 0x2026, OD sub IDX 0x02, size in bits 0x08|capacitor temp|
+|0x1A00|0x03|first entry|`0x60790010`, OD IDX 0x2026, OD sub IDX 0x01, size in bits 0x10|DC link voltage|
+|0x1A00|0x04|first entry|`0x606C0020`, OD IDX 0x2026, OD sub IDX 0x01, size in bits 0x20|RPM velocity|
+
+The PDO Frame sent from the slave(controller)'s TPDO will be:
+|CAN ID|DATA|
+|-|-|
+|180 + 1|`[0x18, 0x18, 0x2B, 0x01, 0x60, 0x01, 0x00, 0x00]`|
+
+Interpretation:
+* the first 0x18: the temperature
+* the second 0x18: the temperature
+* 0x2B, 0x01: little endian representaton of 0x012B, the DC Link voltage
+* 0x60, 0x01, 0x00, 0x00: little endian representation of 0x0160, the RPM velocity
 
 The motor uses `CANopen` for communication. Here are the messages:
 ```rust
