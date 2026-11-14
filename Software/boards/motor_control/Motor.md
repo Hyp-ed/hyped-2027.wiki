@@ -161,11 +161,11 @@ There are 2 ways:
 
 #### TPDO Mapping Parameter (configure data content)
 
-The object at 0x1AXX contains 9 objects indexed by a Sub-OD-ID 0-8:
+The object at 0x1AXX contains 65 objects indexed by a Sub-OD-ID 0x00-0x40:
 
 Sub-OD-ID 0 just contains the number of entries
 
-SUB-OD-ID 1-8 contains this number that is OD Index, OD Sub Index, and Size compressed together:
+SUB-OD-ID 0x01-0x40 contain this number that is OD Index, OD Sub Index, and Size compressed together:
 
 In C you would want to do this:
 ```C
@@ -185,7 +185,7 @@ Or in a table:
 |-|-|-|-|
 |MSB of the OD ID of the object|LSB of the OD index of the object|The sub OD ID of the object|Data size in bits|
 
-Note that the data size has to be at least 8, which is why this object has 8 entries max, as 8 * 8 = 64
+In the most cursed situation we can see 64 1-bit objects being compressed in a single TPDO payload :)
 
 The CAN Frame being sent will just have all the data compressed together from the uppermost bit to the lower bits, which means that when we configure it, we need to keep track of the structure
 
@@ -208,6 +208,27 @@ Interpretation:
 * the second 0x18: the temperature
 * 0x2B, 0x01: little endian representaton of 0x012B, the DC Link voltage
 * 0x60, 0x01, 0x00, 0x00: little endian representation of 0x0160, the RPM velocity
+
+### RPDO Configuration
+RPDO configuration is very similar to TPDO
+
+Every object in OD from OD Index 0x1400 to 0x15FF (inclusive) configures its corresponding RPDO communication parameter.
+
+Every object in OD from OD Index 0x1600 to 0x17FF (inclusive) configures its corresponding RPDO content in the can frame.
+
+#### RPDO Comm Parameter
+
+* Sub index 0x01 does not care about the RTR bit
+* Sub index 0x02 has a different definition for synchronous and event-driven:
+synchronous: The received values will take into effect after the next SYNC message
+
+event-driven: The received values will take into effect immediately
+
+Also, any value between 0x00 - 0xF0 means synchronous, and 0xFE & 0xFF are event-driven (manufacturer-specific) and event-driven (device profile and application profile specific), accordingly
+
+#### RPDO Mapping Parameter (configure data content)
+
+Same as TPDO
 
 ## The code
 
