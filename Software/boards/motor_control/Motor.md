@@ -2,6 +2,9 @@
 
 `CANopen` is a more sophisticated communication protocol based on CAN
 
+This article covers the features of the protocol that we use. If you want to learn more about the protocol:
+* [The entire specification](https://www.can-cia.org/can-knowledge/canopen)
+
 In a CANopen system, a CAN node is a device that is connected to the CAN bus
 
 On a CAN bus, if a node sends a frame, all other nodes will receive it, and the frame is consisted of a CAN ID (either 11-bit or 29-bit) and data up to 8 bytes
@@ -99,22 +102,66 @@ When the master device publishes via its TPDO, it will send a CAN frame like so:
 |0x200/0x300/0x400/0x500 + Node ID|data|
 
 
-We can see that there are 4 TPDO and 4 RPDO channels
+There are 4 default TPDO and 4 RPDO channels with the above IDs
 
 The slave device will listen on its RPDOs for incoming data to update its corresponding ODs
 
 ### PDO Configuration
 You have probably realized that PDO messages have nothing to identify the content of the messages, this is why you need to use SDO's to configure it
 
-You can configure the slave's message content via 0x1AXX for its TPDO and 0x18XX for its RPDO
+### TPDO Configuration
 
-You can configure the 0x180, 0x280, 0x380, and 0x480 message contents accordingly with 0x1A00, 0x1A01, 0x1A02, and 0x1A03
+Every object in OD from OD Index 0x1800 to 0x19FF (inclusive) configures its corresponding TPDO communication parameter.
 
-likewise, You can configure the 0x200, 0x300, 0x400, and 0x500 message contents accordingly with 0x1600, 0x1601, 0x1602, and 0x1603
+Every object in OD from OD Index 0x1A00 to 0x1BFF (inclusive) configures its corresponding TPDO content in the can frame.
 
-### Configuration object structure for content
+A slave device will support at least 4 of them (0x1800 - 0x1803 & 0x1A00 - 0x1A03)
 
-The object at 0x1AXX and 0x16XX contains 9 objects indexed by a Sub-OD-ID 0-8:
+#### TPDO Comm Parameter
+
+At 0x1800-0x19FF:
+* sub index 0x00 states how many entries there are, it's at least 0x02:
+* sub index 0x01 states the CAN ID of the PDO:
+
+|31|30|29|28-11|10-0|
+|-|-|-|-|-|
+|valid|RTR|frame|29-bit CAN ID upper|11-bit CAN ID / 29-bit CAN-ID lower|
+
+|bit|value|description|
+|-|-|-|
+|valid|0x01/0x00|0x01 to enable this PDO|
+|RTR|0x01/0x00|0x01 to allow RTR|
+|frame|0x01/0x00|0x01 to enable 29-bit CAN ID|
+
+RTR (Remotely Requested): We are not using this, but in the CAN header, there is an RTR bit. You would send an empty frame with the same CAN id with RTR set, and the slave device will give you back the frame with the data
+
+Note that for 0x1800, 0x1801, 0x1802, and 0x1803, the CAN ID is 0x180, 0x280, 0x380, and 0x480 plus Node ID by default
+* sub index 0x02 configures how the messages are sent:
+There are 2 ways:
+1. synchronous: The master device will periodically send SYNC messages, and the slave will send those PDO's after receiving the SYNC message
+
+2. event-driven: The slave device will send the PDO if an internal event fires
+
+|value|description|
+|-|-|
+|0x00|sync, acyclic, will send within a SYNC time frame if an internal event fires|
+|0x01|sync, every SYNC message|
+|0x02|sync, every 2 SYNC messages|
+|0x03|sync, every 3 SYNC messages|
+|...|sync, every ... SYNC messages|
+|0xF0|sync, every 0xF0 SYNC messages|
+|0xFC|RTR-only, sync|
+|0xFD|RTR-only, event-driven|
+|0xFE|event-driven, manufacture specific|
+|0xFF|event-driven, manufacture specific|
+* sub index 0x03 defines the minimum interval for PDO transmission if the value at 0x02 is 0xFE or 0xFF. The value is a multiple of 100 μs.
+* sub index 0x04 is reserved
+* sub index 0x05 defines the maximum interval for PDO transmission if the value at 0x02 is 0xFE or 0xFF. The value is a multiple of 1ms.
+* sub index 0x06 defines the start value of SYNC counter if the value at 0x02 is 0x2 - 0xF0. It doesn't matter when the value at 0x02 is 0x01, and it is disabled when set to 0x00
+
+#### TPDO Mapping Parameter (configure data content)
+
+The object at 0x1AXX contains 9 objects indexed by a Sub-OD-ID 0-8:
 
 Sub-OD-ID 0 just contains the number of entries
 
@@ -161,6 +208,8 @@ Interpretation:
 * the second 0x18: the temperature
 * 0x2B, 0x01: little endian representaton of 0x012B, the DC Link voltage
 * 0x60, 0x01, 0x00, 0x00: little endian representation of 0x0160, the RPM velocity
+
+## The code
 
 The motor uses `CANopen` for communication. Here are the messages:
 ```rust
