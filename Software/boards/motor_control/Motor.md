@@ -65,6 +65,15 @@ The addressed node byte will contain the ID of the node. The motor control board
 
 SDO follows a client server model, where the server is the slave device (the motor controller), and the client is the master device (our STM board).
 
+### Terminology
+* Upload: from the slave to master
+* Download: from the master to slave
+
+### Expedited SDO
+
+Request CAN ID is 0x600 + Node ID
+Response CAN ID is 0x580 + NODE ID
+
 Each node has an **Object Dictionary** (OD), and its objects in the dictionary can be indexed by an OD Index and OD Sub Index
 
 |name|Direction|CAN ID, Standard, 11-bit|`Data[0]`|`Data[1]`|`Data[2]`|`Data[3]`|`Data[4]` - `Data[7]`|
@@ -87,7 +96,120 @@ Each node has an **Object Dictionary** (OD), and its objects in the dictionary c
 * 0x2B: expedited, 2 bytes sent
 * 0x2F: expedited, 1 byte sent
 
-There is also block download and block upload. We won't use that.
+### Big data 
+
+An OD entry can be larger than 4 bytes, and that's why SDO is a bit more complicated than described above.
+
+We will probably not use it, but we would want to try to get the EDS file from the device, which is very large.
+
+Both upload and download contain 2 phases: initiate and segments
+
+#### Upload Initiate
+
+The client will send a message like so:
+|bit 7..5| bit 4..0|byte 1 - byte 2|byte 3|byte 4 - 7|
+|-|-|-|-|-|
+|0x2|not used|OD index (lil endian)|OD sub-index|reserved|
+
+The server will respond with:
+|bit 7..5|bit 4|bit 3-2|bit1|bit0|byte 1 - byte 2|byte 3|byte 4 - 7|
+|-|-|-|-|-|-|-|-|
+|0x2|not used|n|e|s|OD index (lil endian)|OD sub-index|data|
+
+* n: Only valid if e = 1 and s = 1, otherwise 0. If valid it indicates the number of bytes in d that do not
+contain data. Bytes [8-n, 7] do not contain segment data.
+* e: transfer type: 0 means normal transfer, and 1 means expedited transfer
+* s: 0 means data size is not indicated, and 1 means data size is indicated
+* d: 
+
+|case|value|
+|-|-|
+|e=0, s=0|d is reserved|
+|e=0, s=1|d contains the number of bytes to be uploaded. byte 4 is the LSB, and byte 7 is the MSB|
+|e=1, s=1|d contains the data of length 4-n to be uploaded, the encoding is variable specific|
+|e=1, s=0|d contains unspecified number of bytes to be uploaded|
+
+This means that if the data doesn't need block upload, it won't do block upload.
+
+#### Upload Segment
+
+The client will send a message like so:
+|bit 7..5| bit 4|bit 3..0|byte 1 - 7|
+|-|-|-|-|
+|0x3|t|not used|reserved|
+* t is the toggle bit. It should be alternating between 0 and 1 in every request. The first segment req will have t = 0
+
+The server will respond with:
+|bit 7..5|bit 4|bit 3-1|bit0|byte 1 - byte 2|byte 3|byte 4 - 7|
+|-|-|-|-|-|-|-|
+|0x0|t|n|c|OD index (lil endian)|OD sub-index|data|
+* t: toggle bit. It should be the same as the request's t
+* n: indicates the number of bytes in seg-data that do not contain segment data. Bytes [8-n, 7] do not contain segment data. If n = 0 bytes 1 to 7 shall contain segment data.
+* c: 0 if there are more segments, 1 if there are not
+
+You have probably realized that the commands in the simple upload and download sections are the hex representation of the actual SDO protocol commands 
+
+#### Download Initiate & Segment
+
+We won't use this.
+
+### Block Upload and Download
+
+Some devices support this. This is a more reliable way to actually transmit large data as it contains a CRC16 of the data at the end.
+
+We won't use this.
+
+### SDO Abort
+
+Either client or server can abort at any time, the abort is unconfirmed, and it carries the multiplexer and a reason code.
+
+Structure
+|bit 7..5|bit 4..0|byte 1-3|byte 4-7|
+|-|-|-|-|
+|cs|x|m|d|
+
+* cs: 4
+* x: not used
+* m: OD index, little endian + OD sub index
+* d: abort code
+
+#### Abort codes:
+
+|Code|Description|
+|-|-|
+|0503 0000h |Toggle bit not alternated.|
+|0504 0000h |SDO protocol timed out.|
+|0504 0001h |Client/server command specifier not valid or unknown.|
+|0504 0002h |Invalid block size (block mode only).|
+|0504 0003h |Invalid sequence number (block mode only).|
+|0504 0004h |CRC error (block mode only).|
+|0504 0005h |Out of memory.|
+|0601 0000h |Unsupported access to an object.|
+|0601 0001h |Attempt to read a write only object.|
+|0601 0002h |Attempt to write a read only object.|
+|0602 0000h |Object does not exist in the object dictionary.|
+|0604 0041h |Object cannot be mapped to the PDO.|
+|0604 0042h |The number and length of the objects to be mapped would exceed PDO length.|
+|0604 0043h |General parameter incompatibility reason.|
+|0604 0047h |General internal incompatibility in the device.|
+|0606 0000h |Access failed due to an hardware error.|
+|0607 0010h |Data type does not match, length of service parameter does not match|
+|0607 0012h |Data type does not match, length of service parameter too high|
+|0607 0013h |Data type does not match, length of service parameter too low|
+|0609 0011h |Sub-index does not exist.|
+|0609 0030h |Invalid value for parameter (download only).|
+|0609 0031h |Value of parameter written too high (download only).|
+|0609 0032h |Value of parameter written too low (download only).|
+|0609 0036h |Maximum value is less than minimum value.|
+|060A 0023h |Resource not available: SDO connection|
+|0800 0000h |General error|
+|0800 0020h |Data cannot be transferred or stored to the application.|
+|0800 0021h |Data cannot be transferred or stored to the application because of local control.|
+|0800 0022h |Data cannot be transferred or stored to the application because of the present|
+|device state|.|
+|0800 0023h |Object dictionary dynamic generation fails or no object dictionary is present (e.g.|
+|object dictionary |is generated from file and generation fails because of an file error).|
+|0800 0024h |No data available|
 
 ## PDO messages
 
