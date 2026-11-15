@@ -3,7 +3,7 @@
 `CANopen` is a more sophisticated communication protocol based on CAN
 
 This article covers the features of the protocol that we use. If you want to learn more about the protocol:
-* [The entire specification](https://www.can-cia.org/can-knowledge/canopen)
+* [Get CiA 301 from the entire specification](https://www.can-cia.org/can-knowledge/canopen)
 
 In a CANopen system, a CAN node is a device that is connected to the CAN bus
 
@@ -86,6 +86,8 @@ Each node has an **Object Dictionary** (OD), and its objects in the dictionary c
 * 0x27: expedited, 3 bytes sent
 * 0x2B: expedited, 2 bytes sent
 * 0x2F: expedited, 1 byte sent
+
+There is also block download and block upload. We won't use that.
 
 ## PDO messages
 
@@ -225,10 +227,22 @@ synchronous: The received values will take into effect after the next SYNC messa
 event-driven: The received values will take into effect immediately
 
 Also, any value between 0x00 - 0xF0 means synchronous, and 0xFE & 0xFF are event-driven (manufacturer-specific) and event-driven (device profile and application profile specific), accordingly
+* Sub index 0x03 is the same, but the use of it is device specific
+* Sub index 0x05 is the same, but the use of it is device specific
+* Sub index 0x06 is not used
 
 #### RPDO Mapping Parameter (configure data content)
 
 Same as TPDO
+
+### SYNC
+
+It's pubsub, and master devices will publish to slave devices
+
+frame:
+|CAN ID|Data|
+|-|-|
+|0x80|1 byte number|
 
 ## The code
 
