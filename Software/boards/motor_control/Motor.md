@@ -366,6 +366,16 @@ frame:
 |-|-|
 |0x80|1 byte number|
 
+
+## Device State Machine
+
+Yes, there is another state machine within the NMT state `Operational`
+
+* OD 0x6041 is the status word to read the current state
+* OD 0x6040 is the control word to send commands
+
+
+
 ## The code
 
 The motor uses `CANopen` for communication. Here are the messages:
