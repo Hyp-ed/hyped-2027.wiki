@@ -149,6 +149,8 @@ The server will respond with:
 
 You have probably realized that the commands in the simple upload and download sections are the hex representation of the actual SDO protocol commands 
 
+We will try to get the drive's EDS file from 0x1021
+
 #### Download Initiate & Segment
 
 We won't use this.
@@ -364,8 +366,9 @@ It's pubsub, and master devices will publish to slave devices
 frame:
 |CAN ID|Data|
 |-|-|
-|0x80|1 byte number|
+|0x80 by default|1 byte number|
 
+To get the CAN ID, read 0x1005
 
 ## Device State Machine
 
