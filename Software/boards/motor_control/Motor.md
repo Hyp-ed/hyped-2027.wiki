@@ -377,7 +377,15 @@ Yes, there is another state machine within the NMT state `Operational`
 * OD 0x6041 is the status word to read the current state
 * OD 0x6040 is the control word to send commands
 
+The state machine:
+![The state machine](https://github.com/Hyp-ed/hyped-2027/blob/main/assets/MotorStateMachine.png)
 
+The status:
+![The status](https://github.com/Hyp-ed/hyped-2027/blob/main/assets/MotorStatus.png)
+
+Transition and change state:
+![transition](https://github.com/Hyp-ed/hyped-2027/blob/main/assets/MotorTransitions.png)
+![transition & commands](https://github.com/Hyp-ed/hyped-2027/blob/main/assets/MotorTransitionsNCommands.png)
 
 ## The code
 
